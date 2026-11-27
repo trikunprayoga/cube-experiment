@@ -1,0 +1,26 @@
+{
+  "corners": [
+    {
+      "name": "T-perm",
+      "moves": "R U R' U' R' F R2 U' R' U' R U R' F'"
+    },
+    {
+      "name": "Y-perm",
+      "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+    }
+  ],
+  "edges": [
+    {
+      "name": "Siklus tiga rusuk",
+      "moves": "R U' R U R U R U' R' U' R2"
+    },
+    {
+      "name": "H-perm",
+      "moves": "R2 U2 R U2 R2 U2 R2 U2 R U2 R2"
+    },
+    {
+      "name": "Z-perm",
+      "moves": "U2 R' U' R2 U R U R' U' R U R U' R U' R'"
+    }
+  ]
+}

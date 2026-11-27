@@ -1,0 +1,9 @@
+[
+  { "name": "Sune", "moves": "R U R' U R U2 R'" },
+  { "name": "Anti-Sune", "moves": "R U2 R' U' R U' R'" },
+  { "name": "H", "moves": "R U R' U R U' R' U R U2 R'" },
+  { "name": "Pi", "moves": "R U2 R2 U' R2 U' R2 U2 R" },
+  { "name": "U", "moves": "R2 D R' U2 R D' R' U2 R'" },
+  { "name": "T", "moves": "R' F' L F R F' L' F" },
+  { "name": "L", "moves": "R' F R B' R' F' R B" }
+]

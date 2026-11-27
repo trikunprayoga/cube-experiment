@@ -1,0 +1,9 @@
+{
+  "corner": "R U R' U'",
+  "middleRight": "U R U' R' U' F' U F",
+  "middleLeft": "U' F' U F U R U' R'",
+  "edgeOrientation": "F R U R' U' F'",
+  "cornerOrientation": "R U R' U R U2 R'",
+  "cornerSwap": "R U R' U' R' F R2 U' R' U' R U R' F'",
+  "edgeCycle": "R U' R U R U R U' R' U' R2"
+}

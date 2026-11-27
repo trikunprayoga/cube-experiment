@@ -1,0 +1,79 @@
+@media (max-width: 960px) {
+  .header-inner, .page { width: min(100% - 32px, 1176px); }
+  .workspace { gap: 15px; grid-template-columns: minmax(0, 1fr) minmax(324px, .9fr); }
+  .guide-body, .guide-heading { padding-inline: 16px; }
+  .viewer { --unit: clamp(46px, 8.6vw, 68px); height: clamp(320px, 40vw, 405px); }
+  .move-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .header-inner, .page { width: min(100% - 24px, 560px); }
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 8px;
+  }
+  .brand-sub { display: none; }
+  .brand img { width: 32px; height: 32px; }
+  .experience {
+    order: 3;
+    width: 100%;
+  }
+  .experience button { min-height: 38px; font-size: .85rem; }
+  .page { padding-top: 12px; }
+  .workspace { grid-template-columns: 1fr; }
+  .guide { position: static; }
+  .cube-card { padding: 12px; }
+  .cube-heading { padding: 2px 3px 9px; }
+  .cube-tools { padding: 11px 1px 0; }
+  .viewer {
+    height: clamp(286px, 73vw, 356px);
+    --unit: clamp(37px, 10.4vw, 54px);
+  }
+  .viewer .scene { top: 43%; }
+  .viewer-reference { left: 8px; top: 8px; gap: 4px; max-width: calc(100% - 82px); }
+  .viewer-reference span { font-size: .69rem; padding: 4px 7px; }
+  .turn-mark { right: 8px; top: 8px; }
+  .viewer-bottom { left: 8px; right: 8px; bottom: 8px; gap: 5px; }
+  .drag-prefix { display: none; }
+  .drag-toggle button { padding: 4px 8px; font-size: .72rem; min-height: 30px; gap: 4px; }
+  .camera-actions { gap: 0; padding: 2px; }
+  .camera-actions .icon-button { min-height: 30px; width: 28px; }
+  .zoom-control, .cam-divider { display: none; }
+  .guide-heading { min-height: 54px; }
+  .guide-body { padding-top: 14px; }
+  .move-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .move-key { min-height: 38px; }
+  .interaction-hint { font-size: .75rem; padding: 7px 10px; }
+  body[data-lesson="true"] .manual-controls,
+  body[data-lesson="true"] .live-net-drawer,
+  body[data-lesson="true"] .history { display: none; }
+  body[data-lesson="true"] .viewer { height: clamp(258px, 67vw, 318px); }
+}
+
+@media (max-width: 440px) {
+  .action-label { display: none; }
+  .header-actions .icon-button,
+  .header-action,
+  .header-help {
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-color: var(--line);
+    background: var(--card-elevated);
+    box-shadow: inset 0 1px 0 var(--card-highlight), 0 2px 0 var(--keycap-lip);
+  }
+  .viewer-reference span:nth-child(3) { display: none; }
+  .camera-actions .icon-button { width: 26px; }
+  .toolbar { gap: 6px; }
+  .toolbar .button { padding-inline: 11px; font-size: .85rem; }
+  .toolbar-end { gap: 5px; }
+  .toolbar-end .icon-button { width: 36px; }
+  .notation-legend { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scene { transition: none; }
+  .viewer[data-celebrate="true"] .cube-sticker { animation: none; }
+}
