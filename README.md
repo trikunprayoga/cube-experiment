@@ -1,6 +1,6 @@
 # Rubik Lab 0.3
 
-Aplikasi satu halaman untuk memainkan Rubik 3×3 interaktif dan belajar menyelesaikannya dengan metode **Klasik (7 Tahap)** atau **CFOP 2-Look**. Dilengkapi kubus 3D bertekstur, efek suara mekanik Web Audio, timer latihan otomatis, mode terang/gelap, radar jaring 6 sisi langsung, putar otomatis, panduan langkah demi langkah, serta pembandingan jumlah gerakan dari snapshot yang sama.
+Aplikasi satu halaman untuk memainkan Rubik 3×3x3 interaktif dan belajar menyelesaikannya dengan metode **Klasik (7 Tahap)** atau **CFOP 2-Look**. Dilengkapi kubus 3D bertekstur, efek suara mekanik Web Audio, timer latihan otomatis, mode terang/gelap, radar jaring 6 sisi langsung, putar otomatis, panduan langkah demi langkah, serta pembandingan jumlah gerakan dari snapshot yang sama.
 
 ## Unggah ke GitHub Pages (Siap Pakai)
 
