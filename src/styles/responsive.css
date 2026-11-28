@@ -1,75 +1,532 @@
-@media (max-width: 960px) {
-  .header-inner, .page { width: min(100% - 32px, 1176px); }
-  .workspace { gap: 15px; grid-template-columns: minmax(0, 1fr) minmax(324px, .9fr); }
-  .guide-body, .guide-heading { padding-inline: 16px; }
-  .viewer { --unit: clamp(46px, 8.6vw, 68px); height: clamp(320px, 40vw, 405px); }
-  .move-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Short desktop windows: allow graceful scroll instead of clipping */
+@media (min-width: 881px) and (max-height: 600px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  .viewer {
+    min-height: 320px;
+  }
+  .workbench-card {
+    max-height: 540px;
+  }
 }
 
-@media (max-width: 760px) {
-  .header-inner, .page { width: min(100% - 24px, 560px); }
+@media (max-width: 1080px) {
+  .header-inner, .page { width: min(100% - 28px, 1200px); }
+  .workspace {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(336px, 390px);
+  }
+  .workbench-body { padding-inline: 15px; }
+  .action-label { display: none; }
+  .header-action, .header-help {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-color: var(--line);
+    background: var(--card-elevated);
+    box-shadow: inset 0 1px 0 var(--card-highlight), 0 2px 0 var(--keycap-lip), var(--shadow-sm);
+  }
+}
+
+/* Mobile & Portrait Tablet Web App Shell */
+@media (max-width: 880px) {
   .header-inner {
+    width: 100%;
+    padding: 6px 10px 7px;
+    min-height: 0;
     flex-wrap: wrap;
-    row-gap: 8px;
-    padding-block: 8px;
+    row-gap: 6px;
+    column-gap: 8px;
   }
   .brand-sub { display: none; }
-  .brand img { width: 32px; height: 32px; }
-  .experience {
-    order: 3;
-    width: 100%;
-  }
-  .experience button { min-height: 38px; font-size: .85rem; }
-  .page { padding-top: 12px; }
-  .workspace { grid-template-columns: 1fr; }
-  .guide { position: static; }
-  .cube-card { padding: 12px; }
-  .cube-heading { padding: 2px 3px 9px; }
-  .cube-tools { padding: 11px 1px 0; }
-  .viewer {
-    height: clamp(286px, 73vw, 356px);
-    --unit: clamp(37px, 10.4vw, 54px);
-  }
-  .viewer .scene { top: 43%; }
-  .viewer-reference { left: 8px; top: 8px; gap: 4px; max-width: calc(100% - 82px); }
-  .viewer-reference span { font-size: .69rem; padding: 4px 7px; }
-  .turn-mark { right: 8px; top: 8px; }
-  .viewer-bottom { left: 8px; right: 8px; bottom: 8px; gap: 5px; }
-  .drag-prefix { display: none; }
-  .drag-toggle button { padding: 4px 8px; font-size: .72rem; min-height: 30px; gap: 4px; }
-  .camera-actions { gap: 0; padding: 2px; }
-  .camera-actions .icon-button { min-height: 30px; width: 28px; }
-  .zoom-control, .cam-divider { display: none; }
-  .guide-heading { min-height: 54px; }
-  .guide-body { padding-top: 14px; }
-  .move-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  .move-key { min-height: 38px; }
-  .interaction-hint { font-size: .75rem; padding: 7px 10px; }
-  body[data-lesson="true"] .manual-controls,
-  body[data-lesson="true"] .live-net-drawer,
-  body[data-lesson="true"] .history { display: none; }
-  body[data-lesson="true"] .viewer { height: clamp(258px, 67vw, 318px); }
-}
+  .brand img { width: 30px; height: 30px; border-radius: 9px; }
+  .brand-name { font-size: 1.02rem; }
 
-@media (max-width: 440px) {
-  .action-label { display: none; }
+  .header-actions { gap: 5px; }
   .header-actions .icon-button,
   .header-action,
   .header-help {
-    width: 38px;
-    min-height: 38px;
+    width: 36px;
+    min-height: 36px;
+    border-radius: 10px;
     padding: 0;
     border-color: var(--line);
     background: var(--card-elevated);
     box-shadow: inset 0 1px 0 var(--card-highlight), 0 2px 0 var(--keycap-lip);
   }
-  .viewer-reference span:nth-child(3) { display: none; }
-  .camera-actions .icon-button { width: 26px; }
-  .toolbar { gap: 6px; }
-  .toolbar .button { padding-inline: 11px; font-size: .85rem; }
-  .toolbar-end { gap: 5px; }
-  .toolbar-end .icon-button { width: 36px; }
-  .notation-legend { grid-template-columns: 1fr; }
+
+  .experience {
+    order: 3;
+    width: 100%;
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .experience button {
+    min-height: 31px;
+    padding: 4px 10px;
+    font-size: .8rem;
+    border-radius: 8px;
+  }
+  /* Reclaim vertical space during active step/auto guide */
+  body[data-lesson="true"] .experience {
+    display: none;
+  }
+
+  .page {
+    width: 100%;
+    padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .card {
+    border-radius: 17px;
+  }
+
+  .stage-pane {
+    padding: 9px 10px;
+  }
+
+  .cube-heading {
+    padding: 0 2px 6px;
+  }
+  .cube-heading h2 {
+    font-size: .95rem;
+  }
+  .move-counter, .solve-timer, .cube-status {
+    font-size: .72rem;
+    padding: 2.5px 8px;
+  }
+
+  .camera-presets {
+    padding: 0 1px 7px;
+    gap: 5px;
+  }
+  .preset-pill {
+    min-height: 29px;
+    padding: 3px 9px;
+    font-size: .73rem;
+    gap: 5px;
+  }
+
+  .viewer {
+    border-radius: 14px;
+    min-height: 165px;
+  }
+  .viewer .scene { top: 45%; }
+  .viewer-reference {
+    left: 8px;
+    top: 8px;
+    gap: 4px;
+    max-width: calc(100% - 80px);
+  }
+  .viewer-reference span {
+    font-size: .68rem;
+    padding: 3.5px 7px;
+    border-radius: 8px;
+  }
+  .turn-mark {
+    right: 8px;
+    top: 8px;
+    font-size: .8rem;
+    padding: 4px 9px;
+  }
+  .viewer-bottom {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    gap: 6px;
+  }
+  .drag-prefix { display: none; }
+  .drag-toggle button {
+    padding: 4px 8px;
+    font-size: .72rem;
+    min-height: 29px;
+    gap: 4px;
+  }
+  .viewer-tip {
+    font-size: .7rem;
+    padding: 4px 8px;
+  }
+  .camera-actions {
+    gap: 1px;
+    padding: 2px;
+  }
+  .camera-actions .icon-button {
+    width: 29px;
+    min-height: 29px;
+  }
+
+  /* 1) Mobile "Kubus" Full-Stage View */
+  body[data-mobile-view="play"] .stage-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  body[data-mobile-view="play"] .viewer {
+    flex: 1 1 auto;
+    --unit: clamp(38px, min(13vw, 7.6dvh), 62px);
+  }
+  body[data-mobile-view="play"] .workbench-pane {
+    display: none;
+  }
+  body[data-mobile-view="play"] .mobile-solve-cta:not([hidden]) {
+    display: inline-flex;
+  }
+
+  /* 2) Mobile Split-Screen Workbench Sheet Views (Solusi, Notasi, 6 Sisi, Riwayat) */
+  body:not([data-mobile-view="play"]) .stage-pane {
+    flex: 0 0 auto;
+    padding: 7px 9px;
+  }
+  body:not([data-mobile-view="play"]) .camera-presets {
+    display: none;
+  }
+  body:not([data-mobile-view="play"]) .viewer {
+    flex: 0 0 auto;
+    height: clamp(160px, 26.5dvh, 238px);
+    min-height: 0;
+    --unit: clamp(29px, min(9.8vw, 4.4dvh), 44px);
+  }
+  body:not([data-mobile-view="play"]) .view-pedestal {
+    height: 54px;
+  }
+  body:not([data-mobile-view="play"]):not([data-mobile-view="keypad"]) .stage-dock {
+    display: none;
+  }
+  body[data-mobile-view="keypad"] .viewer {
+    height: clamp(150px, 24dvh, 216px);
+    --unit: clamp(27px, min(9.2vw, 4dvh), 42px);
+  }
+  body[data-mobile-view="keypad"] .stage-dock {
+    padding-top: 7px;
+  }
+
+  body:not([data-mobile-view="play"]) .workbench-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
+  .workbench-header {
+    padding: 6px 10px 6px 14px;
+    min-height: 38px;
+  }
+  .workbench-tabs {
+    display: none;
+  }
+  .workbench-header::before {
+    content: "";
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--line-strong);
+  }
+  .sheet-minimize {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line);
+    background: var(--card-elevated);
+    color: var(--espresso);
+    border-radius: 99px;
+    padding: 4px 10px;
+    min-height: 28px;
+    font-size: .73rem;
+    font-weight: 720;
+    box-shadow: inset 0 1px 0 var(--card-highlight);
+  }
+  .sheet-minimize svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  .workbench-body {
+    padding: 11px 13px 14px;
+  }
+  .panel-head {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  /* Compact Stage Dock for Thumb Zone */
+  .stage-dock {
+    padding-top: 8px;
+  }
+  .toolbar {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .toolbar .button {
+    min-height: 37px;
+    padding: 6px 11px;
+    font-size: .81rem;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  #replay-scramble {
+    width: 37px;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+  #replay-scramble .btn-label-compact {
+    display: none;
+  }
+  .toolbar-end {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .toolbar-end .icon-button {
+    width: 37px;
+    min-height: 37px;
+  }
+  .btn-extra {
+    display: none;
+  }
+
+  /* Mobile Bottom App Navigation Bar */
+  .mobile-tabbar {
+    flex: 0 0 auto;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: var(--header-bg);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px -14px rgba(44, 30, 23, 0.18);
+  }
+  .mobile-tab {
+    position: relative;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 5px 2px 4px;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: .69rem;
+    font-weight: 720;
+    line-height: 1.1;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 90ms ease;
+  }
+  .mobile-tab svg {
+    width: 19px;
+    height: 19px;
+  }
+  .mobile-tab:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .mobile-tab[aria-pressed="true"] {
+    background: var(--card-elevated);
+    color: var(--espresso);
+    border-color: var(--line);
+    box-shadow: 0 2px 6px rgba(44, 30, 23, 0.1), inset 0 1px 0 var(--card-highlight);
+  }
+  .mobile-tab:disabled {
+    opacity: .38;
+  }
+  .tab-dot {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 14px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cocoa);
+    box-shadow: 0 0 0 2px var(--card);
+  }
+
+  /* Compact keypad & solver controls inside mobile sheet */
+  .move-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .move-face-group {
+    padding: 6px;
+    gap: 5px;
+  }
+  .move-key {
+    min-height: 36px;
+    font-size: .84rem;
+  }
+  .method-option {
+    min-height: 58px;
+    padding: 8px 11px;
+    gap: 10px;
+  }
+  .full-button {
+    min-height: 44px;
+    margin-top: 12px;
+  }
+  .instruction {
+    margin-top: 8px;
+    padding: 9px 11px 6px;
+  }
+  .playback-actions {
+    margin-top: 8px;
+  }
+  .playback-actions .button {
+    min-height: 39px;
+    font-size: .85rem;
+  }
+
+  /* Bottom-sheet style dialogs on mobile */
+  dialog {
+    margin: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Narrow Smartphones (320px - 500px) */
+@media (max-width: 500px) {
+  .orbit-step, .cam-divider {
+    display: none;
+  }
+  .viewer-reference span:nth-child(3) {
+    display: none;
+  }
+  #animate-scramble {
+    display: none !important;
+  }
+  .reset-label {
+    display: none;
+  }
+  .reset-btn {
+    width: 37px;
+    padding: 0 !important;
+    flex: 0 0 auto;
+  }
+  .notation-legend {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 370px) {
+  .header-inner {
+    padding-inline: 8px;
+    column-gap: 4px;
+  }
+  .brand { gap: 7px; }
+  .brand img { width: 26px; height: 26px; }
+  .brand-name { font-size: .92rem; }
+  .header-actions { gap: 3px; }
+  .header-actions .icon-button,
+  .header-action,
+  .header-help {
+    width: 31px;
+    min-height: 31px;
+    border-radius: 9px;
+  }
+  .cube-heading h2 { display: none; }
+  body[data-mobile-view="play"] .mobile-solve-cta {
+    display: none !important;
+  }
+  .toolbar .button {
+    padding-inline: 10px;
+    font-size: .78rem;
+    min-height: 34px;
+  }
+  #replay-scramble,
+  .toolbar-end .icon-button,
+  .reset-btn {
+    width: 34px;
+    min-height: 34px;
+  }
+}
+
+/* Mobile Landscape Split-Screen App Layout */
+@media (max-width: 920px) and (max-height: 520px) and (orientation: landscape) {
+  .header-inner {
+    flex-wrap: nowrap;
+    padding-block: 4px;
+  }
+  .experience {
+    order: 0;
+    width: auto;
+  }
+  body[data-lesson="true"] .experience {
+    display: flex;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr);
+    gap: 8px;
+  }
+  body[data-mobile-view="play"] .workbench-pane,
+  body:not([data-mobile-view="play"]) .workbench-pane {
+    display: flex;
+    height: 100%;
+  }
+  body:not([data-mobile-view="play"]) .stage-pane,
+  body[data-mobile-view="play"] .stage-pane {
+    height: 100%;
+    padding: 7px 9px;
+  }
+  body:not([data-mobile-view="play"]) .viewer,
+  body[data-mobile-view="play"] .viewer {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 120px;
+    --unit: clamp(26px, 8.8dvh, 44px);
+  }
+  body:not([data-mobile-view="play"]):not([data-mobile-view="keypad"]) .stage-dock {
+    display: block;
+  }
+  body[data-mobile-view="play"] .mobile-solve-cta {
+    display: none !important;
+  }
+  #animate-scramble {
+    display: none !important;
+  }
+  #replay-scramble {
+    width: 35px;
+    padding: 0;
+  }
+  #replay-scramble .btn-label-compact,
+  .reset-label {
+    display: none;
+  }
+  .reset-btn {
+    width: 35px;
+    padding: 0 !important;
+  }
+  .cube-heading, .camera-presets {
+    display: none;
+  }
+  .workbench-header {
+    padding: 5px 8px;
+  }
+  .workbench-header::before, .sheet-minimize, .mobile-tabbar {
+    display: none;
+  }
+  .workbench-tabs {
+    display: flex;
+  }
+  .workbench-tabs button {
+    min-height: 29px;
+    font-size: .73rem;
+    padding: 3px 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -56,6 +56,9 @@ export function bindPointer(
   getDragMode: () => DragMode = () => 'layer',
   onSlicePreview?: (face?: Face) => void,
 ) {
+  const touches = new Map<number, { x: number; y: number }>();
+  let pinch: { startDist: number; startZoom: number } | undefined;
+
   let drag: {
     id: number;
     x: number;
@@ -69,6 +72,12 @@ export function bindPointer(
     swiped: boolean;
     orbitOnly: boolean;
   } | undefined;
+
+  const touchDistance = (): number => {
+    const pts = Array.from(touches.values());
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  };
 
   viewport.addEventListener('wheel', event => {
     if (!event.ctrlKey && !event.metaKey) return;
@@ -85,7 +94,23 @@ export function bindPointer(
 
   viewport.addEventListener('pointerdown', event => {
     const target = event.target as HTMLElement;
-    if (!event.isPrimary || target.closest('button')) return;
+    if (target.closest('button')) return;
+
+    if (event.pointerType === 'touch') {
+      touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touches.size === 2) {
+        onSlicePreview?.(undefined);
+        drag = undefined;
+        viewport.dataset.dragging = 'false';
+        const dist = touchDistance();
+        if (dist > 12) pinch = { startDist: dist, startZoom: camera.zoom };
+        viewport.setPointerCapture(event.pointerId);
+        return;
+      }
+      if (touches.size > 2) return;
+    }
+
+    if (!event.isPrimary) return;
     if (event.button !== 0 && event.button !== 1) return;
     const sticker = target.closest<HTMLElement>('[data-side]');
     const side = sticker?.dataset.side as Face | undefined;
@@ -110,6 +135,17 @@ export function bindPointer(
   });
 
   viewport.addEventListener('pointermove', event => {
+    if (touches.has(event.pointerId)) {
+      touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touches.size >= 2 && pinch) {
+        const dist = touchDistance();
+        if (dist > 12) {
+          camera.setZoom(pinch.startZoom * (dist / pinch.startDist));
+        }
+        return;
+      }
+    }
+
     if (drag?.id !== event.pointerId || drag.swiped) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     const dist = Math.hypot(dx, dy);
@@ -139,6 +175,8 @@ export function bindPointer(
   });
 
   const clear = (event: PointerEvent) => {
+    touches.delete(event.pointerId);
+    if (touches.size < 2) pinch = undefined;
     if (drag?.id !== event.pointerId) return;
     onSlicePreview?.(undefined);
     drag = undefined;
@@ -146,11 +184,14 @@ export function bindPointer(
   };
 
   viewport.addEventListener('pointerup', event => {
-    if (drag?.id !== event.pointerId) return;
-    const { side, moved, swiped, shift, x, y } = drag;
+    const wasPinching = Boolean(pinch) || touches.size >= 2;
+    const currentDrag = drag?.id === event.pointerId ? drag : undefined;
     clear(event);
-    if (side && !moved && !swiped && Math.hypot(event.clientX - x, event.clientY - y) <= 7) {
-      turn({ face: side, turns: shift || event.shiftKey ? 3 : 1 });
+    if (!wasPinching && currentDrag) {
+      const { side, moved, swiped, shift, x, y } = currentDrag;
+      if (side && !moved && !swiped && Math.hypot(event.clientX - x, event.clientY - y) <= 7) {
+        turn({ face: side, turns: shift || event.shiftKey ? 3 : 1 });
+      }
     }
   });
   viewport.addEventListener('pointercancel', clear);

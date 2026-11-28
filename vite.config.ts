@@ -7,7 +7,8 @@ function githubRootReady(): Plugin {
       order: 'pre',
       handler(html) {
         let normalized = html
-          .replace(/(href|src)="(\.\/favicon\.svg|\.\/assets\/[^"]+\.svg|data:image\/svg\+xml[^"]*)"/gi, '$1="/favicon.svg"');
+          .replace(/(href|src)="(\.\/favicon\.svg|\.\/assets\/[^"]+\.svg|data:image\/svg\+xml[^"]*)"/gi, '$1="/favicon.svg"')
+          .replace(/href="\.\/manifest\.webmanifest"/gi, 'href="/manifest.webmanifest"');
         if (normalized.includes('/src/main.ts')) return normalized;
         normalized = normalized
           .replace(/\s*<script\b[^>]*src="\.\/assets\/[^"]+\.js"[^>]*><\/script>/gi, '')

@@ -37,6 +37,9 @@ const icons = {
   sparkles: '<path d="m12 3 1.8 4.6L18.5 9l-4.7 1.6L12 15.2l-1.8-4.6L5.5 9l4.7-1.4L12 3Zm6.5 11 .9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3ZM6 15.5l.7 1.8 1.8.7-1.8.7L6 20.5l-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/>',
   zoomIn: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6m-3-3h6"/>',
   zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>',
+  keypad: '<rect x="3.5" y="4" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="4" width="4.5" height="4.5" rx="1"/><rect x="16" y="4" width="4.5" height="4.5" rx="1"/><rect x="3.5" y="10.25" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="10.25" width="4.5" height="4.5" rx="1"/><rect x="16" y="10.25" width="4.5" height="4.5" rx="1"/><path d="M5 19h14"/>',
+  history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3.2 2"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
 };
 
 export type IconName = keyof typeof icons;

@@ -23,6 +23,7 @@ await cp(new URL('./assets/', dist), rootAssets, { recursive: true });
 
 await Promise.all([
   copyFile(new URL('favicon.svg', dist), new URL('favicon.svg', root)),
+  copyFile(new URL('manifest.webmanifest', dist), new URL('manifest.webmanifest', root)),
   writeFile(new URL('.nojekyll', root), ''),
   writeFile(new URL('index.html', root), distHtml),
 ]);
@@ -31,6 +32,7 @@ await Promise.all([
 const inlineIcon = 'data:image/svg+xml;base64,' + Buffer.from(favicon).toString('base64');
 const offlineHtml = distHtml
   .replace(/<script\s+data-dev-redirect>[\s\S]*?<\/script>\s*/i, '')
+  .replace(/\s*<link\b[^>]*rel="manifest"[^>]*>/gi, '')
   .replace(script[0], () => `<script type="module">\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`)
   .replace(stylesheet[0], () => `<style>\n${css}\n</style>`)
   .replaceAll('./favicon.svg', inlineIcon)

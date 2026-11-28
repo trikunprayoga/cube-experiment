@@ -21,13 +21,18 @@ import { bindDialogs, button, closeDialog, el, enable, pressed, showDialog } fro
 import { icon, mountIcons } from './ui/icons';
 import { paintHistory } from './ui/move-history';
 import { mountSettings } from './ui/settings';
-import { playSoftTick, playSolvedChime, playTurnSound } from './ui/sound';
+import { initSoundSystem, playSoftTick, playSolvedChime, playTurnSound } from './ui/sound';
 import { paintGuide, type Execution, type Target } from './ui/solution-panel';
 import { mountMoveKeys } from './ui/toolbar';
 import type { CameraPreset } from './viewer/camera';
 import { CubeViewer } from './viewer/cube-viewer';
 import { moveArrow } from './viewer/highlighting';
 import { requestSolution } from './workers/solver-client';
+
+type WorkbenchPanel = 'solve' | 'keypad' | 'net' | 'history';
+type MobileView = 'play' | WorkbenchPanel;
+
+initSoundSystem();
 
 const histories = { screen: new CubeHistory(), physical: new CubeHistory() };
 const viewer = new CubeViewer(el('scene'));
@@ -52,6 +57,8 @@ const paintMoveKeys = mountMoveKeys(
 let target: Target = 'screen';
 let choice: Execution = 'auto';
 let dragMode: DragMode = 'layer';
+let activePanel: WorkbenchPanel = 'solve';
+let mobileView: MobileView = 'play';
 let actionBusy = false;
 let loading: 'solve' | 'compare' | undefined;
 let run: Playback | undefined;
@@ -78,7 +85,35 @@ const idle = () => !active() && !pending && !busy() && !run?.playing;
 
 const presetButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cam]'));
 const speedButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-speed]'));
-const liveNetDrawer = el<HTMLDetailsElement>('live-net-drawer');
+const desktopPanelTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-panel-tab]'));
+const mobileTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mobile-tab]'));
+const workbenchBody = el('workbench-body');
+
+const panelElements: Record<WorkbenchPanel, HTMLElement> = {
+  solve: el('panel-solve'),
+  keypad: el('manual-controls'),
+  net: el('live-net-drawer'),
+  history: el('history'),
+};
+
+function selectPanel(panel: WorkbenchPanel, openOnMobile = true) {
+  if (target === 'physical' && (panel === 'keypad' || panel === 'history')) {
+    panel = 'solve';
+  }
+  activePanel = panel;
+  if (openOnMobile) mobileView = panel;
+  workbenchBody.scrollTop = 0;
+}
+
+function setMobileView(view: MobileView) {
+  if (view === 'play') {
+    mobileView = 'play';
+    paint();
+    return;
+  }
+  selectPanel(view, true);
+  paint();
+}
 
 function formatDuration(ms: number, tenths = false): string {
   const totalSec = Math.floor(ms / 1000);
@@ -198,7 +233,7 @@ function triggerCelebrate() {
 }
 
 async function turnWithFeedback(move: Move, duration: number) {
-  playTurnSound(prefs.sound, move);
+  playTurnSound(prefs.sound, move, duration);
   paintMoveKeys.flash(move);
   await viewer.turn(move, duration);
 }
@@ -216,6 +251,40 @@ function notice(message = '', error = false) {
   node.dataset.tone = error ? 'error' : 'normal';
 }
 
+function syncPanels(physical: boolean, solved: boolean) {
+  if (physical && (activePanel === 'keypad' || activePanel === 'history')) {
+    activePanel = 'solve';
+  }
+  if (physical && (mobileView === 'keypad' || mobileView === 'history')) {
+    mobileView = 'solve';
+  }
+
+  document.body.dataset.panel = activePanel;
+  document.body.dataset.mobileView = mobileView;
+
+  (Object.keys(panelElements) as WorkbenchPanel[]).forEach(key => {
+    panelElements[key].hidden = key !== activePanel;
+  });
+
+  desktopPanelTabs.forEach(btn => {
+    const key = btn.dataset.panelTab as WorkbenchPanel;
+    const disabled = physical && (key === 'keypad' || key === 'history');
+    btn.disabled = disabled;
+    btn.setAttribute('aria-pressed', String(key === activePanel));
+  });
+
+  mobileTabs.forEach(btn => {
+    const key = btn.dataset.mobileTab as MobileView;
+    const disabled = physical && (key === 'keypad' || key === 'history');
+    btn.disabled = disabled;
+    btn.setAttribute('aria-pressed', String(key === mobileView));
+  });
+
+  const hasSolveBadge = active() || Boolean(pending) || (!solved && !physical);
+  el('solve-tab-dot').hidden = !hasSolveBadge || mobileView === 'solve';
+  el('quick-solve').hidden = physical || solved || active() || Boolean(pending) || mobileView === 'solve';
+}
+
 function paint() {
   const state = history().state;
   const solved = isSolved(state);
@@ -225,6 +294,8 @@ function paint() {
   const moveCount = history().entries.length;
 
   document.body.dataset.lesson = String(active() || Boolean(pending));
+  syncPanels(physical, solved);
+
   pressed('mode-screen', !physical);
   pressed('mode-physical', physical);
   pressed('drag-layer', dragMode === 'layer');
@@ -247,14 +318,11 @@ function paint() {
   paintTimer();
 
   for (const id of ['mode-screen', 'mode-physical']) enable(id, !busy() && !run?.playing);
-  for (const id of ['scramble', 'reset', 'replay-scramble', 'animate-scramble']) enable(id, idle());
+  for (const id of ['scramble', 'reset', 'replay-scramble', 'animate-scramble', 'quick-solve']) enable(id, idle());
   enable('open-net', !busy() && !run?.playing);
   el('replay-scramble').hidden = !scramble.length;
   el('animate-scramble').hidden = physical || !scramble.length || active();
   el('history-controls').hidden = physical;
-  el('manual-controls').hidden = physical || (active() && execution() === 'auto');
-  liveNetDrawer.hidden = physical;
-  el('history').hidden = physical;
   enable('undo', idle() && history().canUndo);
   enable('redo', idle() && history().canRedo);
   enable('reset', idle() && !solved);
@@ -275,7 +343,7 @@ function paint() {
     el('turn-label').textContent = moveLabel(current.move);
   }
 
-  if (liveNetDrawer.open && !physical) {
+  if (activePanel === 'net') {
     paintCubeNet(el('inline-net'), state, face => {
       playSoftTick(prefs.sound);
       viewer.camera.lookAt(face);
@@ -284,7 +352,9 @@ function paint() {
 
   syncSpeedPills();
   paintMoveKeys(manual, current?.move);
-  paintHistory(el('history-body'), history().entries, scramble);
+  if (activePanel === 'history' && !physical) {
+    paintHistory(el('history-body'), history().entries, scramble);
+  }
   paintGuide({
     target,
     execution: execution(),
@@ -314,22 +384,18 @@ function chooseTarget(next: Target) {
   pending = undefined;
   proposedScramble = undefined;
   target = next;
+  if (next === 'physical') selectPanel('solve', true);
   notice();
   viewer.show(history().state);
   viewer.camera.home();
   paint();
 }
 
-function alignOnPhone() {
-  if (matchMedia('(max-width: 720px)').matches) {
-    document.querySelector('.cube-card')?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }
-}
-
 function registerPlan(plan: LessonPlan, startAuto = execution() === 'auto') {
   clearRun();
   clearTimer();
   pending = undefined;
+  selectPanel('solve', true);
   if (plan.kind === 'scramble' || stateKey(plan.initial) !== stateKey(history().state)) {
     histories[target] = new CubeHistory(plan.initial);
   }
@@ -349,7 +415,6 @@ function registerPlan(plan: LessonPlan, startAuto = execution() === 'auto') {
     delay: newStage => stepDelay(prefs, newStage),
   });
   paint();
-  alignOnPhone();
   if (startAuto) void run.play();
 }
 
@@ -360,10 +425,10 @@ function offerPlan(plan: LessonPlan) {
   }
   clearRun();
   pending = plan;
+  selectPanel('solve', true);
   viewer.camera.home();
   viewer.show(plan.initial);
   paint();
-  alignOnPhone();
 }
 
 async function applyScreenScramble(moves: readonly Move[]) {
@@ -384,11 +449,11 @@ async function applyScreenScramble(moves: readonly Move[]) {
       await turnWithFeedback(move, 95);
     }
   } else {
-    playTurnSound(prefs.sound, moves[0]);
+    playTurnSound(prefs.sound, moves[0], 95);
   }
   viewer.show(histories.screen.state);
   actionBusy = false;
-  notice('Kubus telah diacak (20 gerakan). Coba susun sendiri atau tekan Hitung & Selesaikan!');
+  notice('Kubus diacak (20 gerakan). Susun sendiri atau buka Solusi!');
   paint();
 }
 
@@ -495,6 +560,7 @@ async function calculate(compare = false) {
   const selected = compare ? run!.plan.method === 'cfop' ? 'beginner' : 'cfop' : method;
   playSoftTick(prefs.sound);
   notice();
+  if (!compare) selectPanel('solve', true);
   loading = compare ? 'compare' : 'solve';
   paint();
   try {
@@ -620,11 +686,37 @@ speedButtons.forEach(btn => {
 });
 el('speed').addEventListener('change', syncSpeedPills);
 
+desktopPanelTabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    playSoftTick(prefs.sound);
+    selectPanel(btn.dataset.panelTab as WorkbenchPanel, true);
+    paint();
+  });
+});
+
+mobileTabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    playSoftTick(prefs.sound);
+    setMobileView(btn.dataset.mobileTab as MobileView);
+  });
+});
+
+button('minimize-sheet').onclick = () => {
+  playSoftTick(prefs.sound);
+  setMobileView('play');
+};
+
+button('quick-solve').onclick = () => {
+  playSoftTick(prefs.sound);
+  selectPanel('solve', true);
+  paint();
+};
+
 button('toggle-sound').onclick = () => {
   prefs.sound = !prefs.sound;
   savePreferences(prefs);
   syncEnvironmentPrefs();
-  if (prefs.sound) playSoftTick(true);
+  if (prefs.sound) playTurnSound(true, { face: 'U', turns: 1 }, 140);
 };
 
 button('toggle-theme').onclick = () => {
@@ -633,10 +725,6 @@ button('toggle-theme').onclick = () => {
   syncEnvironmentPrefs();
   playSoftTick(prefs.sound);
 };
-
-liveNetDrawer.addEventListener('toggle', () => {
-  if (liveNetDrawer.open) paint();
-});
 
 button('drag-layer').onclick = () => { playSoftTick(prefs.sound); dragMode = 'layer'; paint(); };
 button('drag-orbit').onclick = () => { playSoftTick(prefs.sound); dragMode = 'orbit'; paint(); };
@@ -667,7 +755,11 @@ button('next-move').onclick = next;
 button('previous-move').onclick = previous;
 button('auto-replay').onclick = () => { void run?.replay(); };
 button('stop').onclick = stop;
-button('dismiss-finish').onclick = () => { clearRun(); paint(); };
+button('dismiss-finish').onclick = () => {
+  clearRun();
+  if (target === 'screen') mobileView = 'play';
+  paint();
+};
 button('run-switch').onclick = switchExecution;
 button('style-step').onclick = () => { playSoftTick(prefs.sound); choice = 'step'; paint(); };
 button('style-auto').onclick = () => { playSoftTick(prefs.sound); choice = 'auto'; paint(); };
@@ -699,6 +791,5 @@ button('settings').addEventListener('click', () => run?.pause());
 button('help').onclick = () => { run?.pause(); showDialog('help-dialog'); };
 button('notation-help').onclick = () => { showDialog('help-dialog'); el('help-notation').scrollIntoView({ block: 'nearest' }); };
 
-el<HTMLDetailsElement>('manual-controls').open = !matchMedia('(max-width: 720px)').matches;
 viewer.show(history().state);
 paint();

@@ -1,0 +1,20 @@
+{
+  "name": "Rubik Lab — Simulator & Solver 3×3",
+  "short_name": "Rubik Lab",
+  "description": "Simulator Rubik 3×3 interaktif dan panduan penyelesaian langkah demi langkah dengan metode Klasik atau CFOP 2-Look.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4EFE6",
+  "theme_color": "#F4EFE6",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

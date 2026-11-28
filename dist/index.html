@@ -2,8 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#F4EFE6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Rubik Lab">
   <meta name="description" content="Simulator Rubik 3×3 interaktif dan panduan penyelesaian langkah demi langkah dengan metode Klasik atau CFOP 2-Look.">
   <script data-dev-redirect>
     if (location.protocol === 'file:' && !location.pathname.endsWith('Buka_Rubik_Lab.html')) {
@@ -11,17 +15,19 @@
     }
   </script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
   <title>Rubik Lab — Simulator &amp; Panduan Rubik 3×3</title>
   <script type="module" crossorigin src="./assets/rubik-lab.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/rubik-lab.css">
 </head>
-<body>
+<body data-mobile-view="play" data-panel="solve">
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-group">
         <div class="brand">
-          <img src="./favicon.svg" alt="" width="36" height="36">
-          <div>
+          <img src="./favicon.svg" alt="" width="34" height="34">
+          <div class="brand-copy">
             <span class="brand-name">Rubik Lab</span>
             <span class="brand-sub">Simulator &amp; Solver 3×3</span>
           </div>
@@ -34,7 +40,7 @@
       </nav>
 
       <div class="header-actions">
-        <button class="icon-button" id="toggle-sound" type="button" title="Suara efek putaran kubus" aria-label="Suara efek putaran kubus" aria-pressed="true">
+        <button class="icon-button sound-toggle" id="toggle-sound" type="button" title="Suara efek putaran kubus" aria-label="Suara efek putaran kubus" aria-pressed="true">
           <span id="sound-icon" data-icon="volume"></span>
         </button>
         <button class="icon-button" id="toggle-theme" type="button" title="Ganti tema tampilan" aria-label="Ganti tema tampilan" aria-pressed="false">
@@ -43,7 +49,10 @@
         <button class="button button-quiet header-action" id="open-net" type="button" title="Lihat jaring 6 sisi kubus">
           <span data-icon="net"></span><span class="action-label">Cek 6 Sisi</span>
         </button>
-        <button class="button button-quiet header-help" id="help" type="button">
+        <button class="icon-button header-settings" id="settings" type="button" title="Pengaturan tampilan &amp; animasi" aria-label="Pengaturan tampilan dan animasi">
+          <span data-icon="settings"></span>
+        </button>
+        <button class="button button-quiet header-help" id="help" type="button" title="Cara memakai aplikasi">
           <span data-icon="help"></span><span class="action-label">Panduan</span>
         </button>
       </div>
@@ -54,10 +63,10 @@
     <h1 class="visually-hidden" id="page-title">Belajar dan Mainkan Rubik 3×3 Interaktif</h1>
 
     <div class="workspace">
-      <section class="card cube-card" aria-labelledby="cube-title">
+      <section class="card cube-card stage-pane" aria-labelledby="cube-title">
         <div class="card-heading cube-heading">
           <div class="cube-title-wrap">
-            <h2 id="cube-title">Kubus 3D Interaktif</h2>
+            <h2 id="cube-title">Kubus 3D</h2>
             <div class="stat-pills">
               <span class="move-counter" id="move-counter">0 gerakan</span>
               <span class="solve-timer" id="solve-timer" hidden><span data-icon="timer"></span><span id="timer-text">00:00</span></span>
@@ -103,10 +112,10 @@
             </div>
             <span class="viewer-tip" id="viewer-tip" hidden><span data-icon="drag"></span>Geser latar untuk putar kamera</span>
             <div class="camera-actions" role="group" aria-label="Kontrol kamera">
-              <button class="icon-button" id="orbit-left" type="button" title="Putar kamera ke kiri" aria-label="Lihat ke kiri"><span data-icon="left"></span></button>
-              <button class="icon-button" id="orbit-right" type="button" title="Putar kamera ke kanan" aria-label="Lihat ke kanan"><span data-icon="right"></span></button>
-              <button class="icon-button" id="orbit-up" type="button" title="Putar kamera ke atas" aria-label="Lihat ke atas"><span data-icon="up"></span></button>
-              <button class="icon-button" id="orbit-down" type="button" title="Putar kamera ke bawah" aria-label="Lihat ke bawah"><span data-icon="down"></span></button>
+              <button class="icon-button orbit-step" id="orbit-left" type="button" title="Putar kamera ke kiri" aria-label="Lihat ke kiri"><span data-icon="left"></span></button>
+              <button class="icon-button orbit-step" id="orbit-right" type="button" title="Putar kamera ke kanan" aria-label="Lihat ke kanan"><span data-icon="right"></span></button>
+              <button class="icon-button orbit-step" id="orbit-up" type="button" title="Putar kamera ke atas" aria-label="Lihat ke atas"><span data-icon="up"></span></button>
+              <button class="icon-button orbit-step" id="orbit-down" type="button" title="Putar kamera ke bawah" aria-label="Lihat ke bawah"><span data-icon="down"></span></button>
               <span class="cam-divider" aria-hidden="true"></span>
               <button class="icon-button zoom-control" id="zoom-out" type="button" title="Perkecil kubus" aria-label="Perkecil kubus"><span data-icon="zoomOut"></span></button>
               <button class="icon-button zoom-control" id="zoom-in" type="button" title="Perbesar kubus" aria-label="Perbesar kubus"><span data-icon="zoomIn"></span></button>
@@ -115,203 +124,256 @@
           </div>
         </div>
 
-        <p class="interaction-hint" id="interaction-hint">
-          <strong>Tips interaktif:</strong> Geser stiker untuk memutar baris/kolom secara langsung, klik stiker untuk putar 90° (<kbd>Klik Kanan</kbd> / <kbd>Shift+Klik</kbd> untuk berlawanan), atau geser latar luar untuk mengorbit kamera.
-        </p>
+        <p id="notice" class="notice stage-notice" role="status" hidden></p>
 
-        <div class="cube-tools">
+        <div class="cube-tools stage-dock" id="stage-dock">
           <div class="toolbar" aria-label="Kontrol Rubik">
-            <button class="button button-primary" id="scramble" type="button"><span data-icon="shuffle"></span>Acak Kubus</button>
-            <button class="button button-secondary" id="replay-scramble" type="button" hidden><span data-icon="repeat"></span>Ulang acakan</button>
-            <button class="link-button" id="animate-scramble" type="button" hidden><span data-icon="play"></span>Tonton urutan acakan</button>
+            <button class="button button-primary" id="scramble" type="button"><span data-icon="shuffle"></span><span>Acak<em class="btn-extra"> Kubus</em></span></button>
+            <button class="button button-secondary" id="replay-scramble" type="button" title="Ulangi urutan acakan terakhir" hidden><span data-icon="repeat"></span><span class="btn-label-compact">Ulang<em class="btn-extra"> acakan</em></span></button>
+            <button class="link-button" id="animate-scramble" type="button" hidden><span data-icon="play"></span><span>Tonton<em class="btn-extra"> acakan</em></span></button>
+            <button class="button button-secondary mobile-solve-cta" id="quick-solve" type="button" hidden><span data-icon="sparkles"></span><span>Solusi</span></button>
             <div class="toolbar-end" id="history-controls">
               <button class="icon-button" id="undo" type="button" title="Urungkan putaran (Undo)" aria-label="Urungkan putaran"><span data-icon="undo"></span></button>
               <button class="icon-button" id="redo" type="button" title="Ulangi putaran (Redo)" aria-label="Ulangi putaran"><span data-icon="redo"></span></button>
-              <button class="button button-secondary" id="reset" type="button" title="Kembalikan ke kubus tersusun"><span data-icon="reset"></span><span>Reset</span></button>
+              <button class="button button-secondary reset-btn" id="reset" type="button" title="Kembalikan ke kubus tersusun"><span data-icon="reset"></span><span class="reset-label">Reset</span></button>
             </div>
           </div>
-
-          <details class="manual-controls" id="manual-controls" aria-label="Putar dengan notasi" open>
-            <summary>Tombol Notasi per Sisi</summary>
-            <button class="link-button notation-help" id="notation-help" type="button">Cara baca notasi</button>
-            <div id="move-keys" class="move-keys"></div>
-          </details>
-
-          <details class="live-net-drawer" id="live-net-drawer">
-            <summary>Radar Jaring 6 Sisi Langsung</summary>
-            <div class="inline-net-wrap">
-              <p class="inline-net-caption">Pantau sisi belakang &amp; bawah secara langsung. Klik sisi mana pun untuk memutar kamera ke sana.</p>
-              <div id="inline-net" class="cube-net compact-net"></div>
-            </div>
-          </details>
-
-          <details class="history" id="history">
-            <summary>Riwayat gerakan &amp; acakan</summary>
-            <div id="history-body"></div>
-          </details>
         </div>
       </section>
 
-      <aside class="guide" aria-labelledby="guide-title">
-        <section class="card guide-card">
-          <div class="card-heading guide-heading">
-            <div>
-              <h2 id="guide-title">Panduan Penyelesaian</h2>
-              <p class="guide-subtitle" id="guide-subtitle">Pilih metode &amp; ikuti solusi dari posisi kubus saat ini</p>
-            </div>
-            <button class="icon-button" id="settings" type="button" title="Pengaturan tampilan &amp; animasi" aria-label="Pengaturan tampilan dan animasi"><span data-icon="settings"></span></button>
+      <aside class="guide workbench-pane" aria-labelledby="workbench-heading">
+        <section class="card guide-card workbench-card">
+          <h2 class="visually-hidden" id="workbench-heading">Panel Alat dan Panduan</h2>
+
+          <div class="workbench-header">
+            <nav class="segmented workbench-tabs" role="group" aria-label="Menu panel kerja">
+              <button type="button" data-panel-tab="solve" aria-pressed="true"><span data-icon="sparkles"></span><span>Solusi</span></button>
+              <button type="button" data-panel-tab="keypad" aria-pressed="false"><span data-icon="keypad"></span><span>Notasi</span></button>
+              <button type="button" data-panel-tab="net" aria-pressed="false"><span data-icon="net"></span><span>6 Sisi</span></button>
+              <button type="button" data-panel-tab="history" aria-pressed="false"><span data-icon="history"></span><span>Riwayat</span></button>
+            </nav>
+            <button type="button" class="sheet-minimize" id="minimize-sheet" title="Perbesar panggung kubus" aria-label="Tutup panel dan perbesar kubus">
+              <span data-icon="chevronDown"></span><span>Perbesar Kubus</span>
+            </button>
           </div>
 
-          <div class="guide-body">
-            <p id="notice" class="notice" role="status" hidden></p>
-
-            <div id="idle-panel">
-              <div class="scramble-done" id="scramble-done" hidden>
-                <strong>Acakan selesai</strong>
-                <button class="link-button" id="scramble-check" type="button">Cek posisi</button>
-                <button class="link-button" id="scramble-back" type="button">Balik langkah terakhir</button>
-              </div>
-
-              <fieldset class="method-pick">
-                <legend>1. Pilih metode penyelesaian</legend>
-                <label class="method-option">
-                  <input type="radio" name="method" value="beginner" checked>
-                  <span class="method-icon" data-icon="layers"></span>
-                  <span class="method-copy">
-                    <strong>Klasik (Pemula · 7 Tahap)</strong>
-                    <small>Selesaikan lapis demi lapis dari Cross Putih hingga selesai. Cocok untuk belajar dasar.</small>
-                  </span>
-                  <span class="radio-mark" aria-hidden="true"></span>
-                </label>
-                <label class="method-option">
-                  <input type="radio" name="method" value="cfop">
-                  <span class="method-icon" data-icon="bolt"></span>
-                  <span class="method-copy">
-                    <strong>CFOP 2-Look (Lebih Ringkas)</strong>
-                    <small>Pasangkan sudut-rusuk sekaligus (F2L) lalu kenali pola OLL &amp; PLL.</small>
-                  </span>
-                  <span class="radio-mark" aria-hidden="true"></span>
-                </label>
-              </fieldset>
-
-              <div class="execution-field" id="execution-field">
-                <p class="section-label">2. Cara menjalankan panduan</p>
-                <div class="segmented execution" role="group" aria-label="Cara mengikuti">
-                  <button type="button" id="style-step" aria-pressed="false">Langkah demi langkah</button>
-                  <button type="button" id="style-auto" aria-pressed="true">Putar otomatis</button>
+          <div class="guide-body workbench-body" id="workbench-body">
+            <div class="workbench-panel" id="panel-solve">
+              <div class="panel-head">
+                <div>
+                  <h3 id="guide-title">Panduan Penyelesaian</h3>
+                  <p class="guide-subtitle" id="guide-subtitle">Pilih metode &amp; ikuti solusi dari posisi kubus saat ini</p>
                 </div>
               </div>
 
-              <div class="speed-inline">
-                <span class="section-label">Tempo animasi</span>
-                <div class="segmented speed-pills" role="group" aria-label="Kecepatan putaran">
-                  <button type="button" data-speed="slow" aria-pressed="false">Pelan</button>
-                  <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
-                  <button type="button" data-speed="fast" aria-pressed="false">Cepat</button>
+              <div id="idle-panel">
+                <div class="scramble-done" id="scramble-done" hidden>
+                  <strong>Acakan selesai</strong>
+                  <button class="link-button" id="scramble-check" type="button">Cek posisi</button>
+                  <button class="link-button" id="scramble-back" type="button">Balik langkah terakhir</button>
                 </div>
+
+                <fieldset class="method-pick">
+                  <legend>1. Pilih metode penyelesaian</legend>
+                  <label class="method-option">
+                    <input type="radio" name="method" value="beginner" checked>
+                    <span class="method-icon" data-icon="layers"></span>
+                    <span class="method-copy">
+                      <strong>Klasik (Pemula · 7 Tahap)</strong>
+                      <small>Selesaikan lapis demi lapis dari Cross Putih hingga selesai. Cocok untuk belajar dasar.</small>
+                    </span>
+                    <span class="radio-mark" aria-hidden="true"></span>
+                  </label>
+                  <label class="method-option">
+                    <input type="radio" name="method" value="cfop">
+                    <span class="method-icon" data-icon="bolt"></span>
+                    <span class="method-copy">
+                      <strong>CFOP 2-Look (Lebih Ringkas)</strong>
+                      <small>Pasangkan sudut-rusuk sekaligus (F2L) lalu kenali pola OLL &amp; PLL.</small>
+                    </span>
+                    <span class="radio-mark" aria-hidden="true"></span>
+                  </label>
+                </fieldset>
+
+                <div class="execution-field" id="execution-field">
+                  <p class="section-label">2. Cara menjalankan panduan</p>
+                  <div class="segmented execution" role="group" aria-label="Cara mengikuti">
+                    <button type="button" id="style-step" aria-pressed="false">Langkah demi langkah</button>
+                    <button type="button" id="style-auto" aria-pressed="true">Putar otomatis</button>
+                  </div>
+                </div>
+
+                <div class="speed-inline">
+                  <span class="section-label">Tempo animasi</span>
+                  <div class="segmented speed-pills" role="group" aria-label="Kecepatan putaran">
+                    <button type="button" data-speed="slow" aria-pressed="false">Pelan</button>
+                    <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+                    <button type="button" data-speed="fast" aria-pressed="false">Cepat</button>
+                  </div>
+                </div>
+
+                <button class="button button-primary full-button" id="solve" type="button">Hitung &amp; Selesaikan<span data-icon="right"></span></button>
+                <p class="small-help" id="idle-hint">Klik Acak untuk mengacak instan, atau geser lapisan kubus secara langsung.</p>
               </div>
 
-              <button class="button button-primary full-button" id="solve" type="button">Hitung &amp; Selesaikan<span data-icon="right"></span></button>
-              <p class="small-help" id="idle-hint">Klik Acak untuk mengacak instan, atau geser lapisan kubus secara langsung.</p>
+              <div class="orientation-panel" id="orientation-panel" hidden>
+                <span class="panel-symbol" data-icon="cube"></span>
+                <h3>Samakan posisi Rubik fisikmu</h3>
+                <p id="orientation-context"></p>
+                <div class="orientation-colors">
+                  <span><i class="color-dot" data-color="F"></i>Pusat <strong>Hijau</strong> menghadapmu (Depan)</span>
+                  <span><i class="color-dot" data-color="U"></i>Pusat <strong>Kuning</strong> menghadap ke atas</span>
+                  <span><i class="color-dot" data-color="R"></i>Pusat <strong>Oranye</strong> di sebelah kanan</span>
+                </div>
+                <p class="small-help">Sisi putih berada di bawah. Pertahankan patokan pusat ini selama mengikuti notasi.</p>
+                <button class="button button-primary full-button" id="start" type="button">Posisi Sudah Sama · Mulai<span data-icon="right"></span></button>
+                <button class="link-button" id="cancel-start" type="button">Batal</button>
+              </div>
+
+              <div class="loading-panel" id="loading-panel" hidden>
+                <span class="panel-symbol" data-icon="route"></span>
+                <h3>Menyiapkan solusi…</h3>
+                <p>Menghitung tahapan terbaik untuk susunan kubus ini.</p>
+              </div>
+
+              <div id="run-panel" hidden>
+                <div class="stage-meta"><span id="plan-name"></span><span id="plan-progress"></span></div>
+                <progress id="progress" value="0" max="1" aria-label="Kemajuan panduan"></progress>
+                <div class="stage-pills" id="stage-pills" aria-label="Tahapan penyelesaian"></div>
+
+                <h3 id="stage-title"></h3>
+                <p class="stage-detail" id="stage-detail"></p>
+                <button class="link-button stage-check" id="stage-check" type="button" hidden>Cek hasil tahap sebelumnya</button>
+
+                <div class="instruction" id="instruction">
+                  <div class="instruction-head">
+                    <span id="in-stage"></span>
+                    <kbd class="instruction-code" id="move-code"></kbd>
+                  </div>
+                  <h4 id="step-title" aria-live="polite"></h4>
+                  <p id="step-detail"></p>
+                  <span class="preview-note" id="preview-note" hidden>Peragaan selesai — tekan "Sudah" setelah menirunya.</span>
+                  <div class="instruction-tools">
+                    <button class="link-button" id="see-move" type="button"><span data-icon="eye"></span>Fokus ke sisi putaran</button>
+                    <button class="link-button" id="see-stage" type="button" hidden></button>
+                  </div>
+                </div>
+
+                <div class="playback-actions" id="step-actions">
+                  <button class="button button-secondary" id="preview-move" type="button"><span data-icon="play"></span>Lihat gerakan</button>
+                  <button class="button button-primary" id="confirm-move" type="button">Sudah / Lanjut<span data-icon="check"></span></button>
+                </div>
+
+                <div class="playback-actions" id="auto-actions" hidden>
+                  <button class="button button-primary" id="toggle-play" type="button"><span id="play-icon"></span><span id="play-text">Putar</span></button>
+                  <button class="button button-secondary" id="next-move" type="button">1 Langkah<span data-icon="right"></span></button>
+                </div>
+
+                <div class="speed-inline run-speed">
+                  <span class="section-label">Tempo</span>
+                  <div class="segmented speed-pills" role="group" aria-label="Kecepatan putaran saat panduan">
+                    <button type="button" data-speed="slow" aria-pressed="false">Pelan</button>
+                    <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+                    <button type="button" data-speed="fast" aria-pressed="false">Cepat</button>
+                  </div>
+                </div>
+
+                <div class="playback-links">
+                  <button class="link-button" id="previous-move" type="button"><span data-icon="left"></span>Sebelumnya</button>
+                  <button class="link-button" id="auto-replay" type="button" hidden>Ulangi langkah</button>
+                  <button class="link-button" id="mismatch" type="button" hidden>Posisiku berbeda</button>
+                  <button class="link-button" id="run-switch" type="button" hidden></button>
+                  <button class="link-button danger-link" id="stop" type="button">Akhiri panduan</button>
+                </div>
+
+                <div class="case-note" id="case-note" hidden></div>
+                <details class="algorithm-list" id="algorithm-list">
+                  <summary id="algorithm-title">Lihat semua tahap &amp; rumus</summary>
+                  <div id="algorithm-body"></div>
+                </details>
+              </div>
+
+              <div id="finish-panel" hidden>
+                <div class="finish-intro">
+                  <span class="panel-symbol finish-symbol" data-icon="sparkles"></span>
+                  <div><h3 id="finish-title">Kubus tersusun!</h3><p id="finish-detail"></p></div>
+                </div>
+                <div id="finish-stages"></div>
+                <div id="compare-result" class="compare-result" hidden></div>
+                <button class="button button-primary full-button" id="compare" type="button"><span data-icon="compare"></span>Bandingkan dengan metode lain</button>
+                <button class="button button-secondary full-button" id="try-other" type="button" hidden></button>
+                <div class="playback-links">
+                  <button class="link-button" id="finish-check" type="button" hidden>Cek posisi Rubik</button>
+                  <button class="link-button" id="finish-back" type="button" hidden>Balik gerakan terakhir</button>
+                  <button class="link-button" id="dismiss-finish" type="button">Kembali ke simulator</button>
+                </div>
+              </div>
             </div>
 
-            <div class="orientation-panel" id="orientation-panel" hidden>
-              <span class="panel-symbol" data-icon="cube"></span>
-              <h3>Samakan posisi Rubik fisikmu</h3>
-              <p id="orientation-context"></p>
-              <div class="orientation-colors">
-                <span><i class="color-dot" data-color="F"></i>Pusat <strong>Hijau</strong> menghadapmu (Depan)</span>
-                <span><i class="color-dot" data-color="U"></i>Pusat <strong>Kuning</strong> menghadap ke atas</span>
-                <span><i class="color-dot" data-color="R"></i>Pusat <strong>Oranye</strong> di sebelah kanan</span>
+            <div class="workbench-panel" id="manual-controls" hidden>
+              <div class="panel-head panel-head-row">
+                <div>
+                  <h3>Tombol Notasi per Sisi</h3>
+                  <p class="guide-subtitle">Ketuk tombol untuk memutar sisi secara presisi</p>
+                </div>
+                <button class="link-button notation-help" id="notation-help" type="button">Cara baca notasi</button>
               </div>
-              <p class="small-help">Sisi putih berada di bawah. Pertahankan patokan pusat ini selama mengikuti notasi.</p>
-              <button class="button button-primary full-button" id="start" type="button">Posisi Sudah Sama · Mulai<span data-icon="right"></span></button>
-              <button class="link-button" id="cancel-start" type="button">Batal</button>
+              <div id="move-keys" class="move-keys"></div>
+              <p class="interaction-hint" id="interaction-hint">
+                <strong>Tips interaktif:</strong> Geser stiker langsung di kubus 3D untuk memutar baris/kolom, ketuk stiker untuk putar 90° (<kbd>Klik Kanan</kbd> / <kbd>Shift+Klik</kbd> untuk berlawanan), atau cubit dua jari untuk zoom.
+              </p>
             </div>
 
-            <div class="loading-panel" id="loading-panel" hidden>
-              <span class="panel-symbol" data-icon="route"></span>
-              <h3>Menyiapkan solusi…</h3>
-              <p>Menghitung tahapan terbaik untuk susunan kubus ini.</p>
+            <div class="workbench-panel" id="live-net-drawer" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>Radar Jaring 6 Sisi</h3>
+                  <p class="guide-subtitle">Pantau sisi belakang &amp; bawah secara langsung. Ketuk sisi untuk memfokuskan kamera 3D.</p>
+                </div>
+              </div>
+              <div class="inline-net-wrap">
+                <div id="inline-net" class="cube-net compact-net"></div>
+              </div>
             </div>
 
-            <div id="run-panel" hidden>
-              <div class="stage-meta"><span id="plan-name"></span><span id="plan-progress"></span></div>
-              <progress id="progress" value="0" max="1" aria-label="Kemajuan panduan"></progress>
-              <div class="stage-pills" id="stage-pills" aria-label="Tahapan penyelesaian"></div>
-
-              <h3 id="stage-title"></h3>
-              <p class="stage-detail" id="stage-detail"></p>
-              <button class="link-button stage-check" id="stage-check" type="button" hidden>Cek hasil tahap sebelumnya</button>
-
-              <div class="instruction" id="instruction">
-                <div class="instruction-head">
-                  <span id="in-stage"></span>
-                  <kbd class="instruction-code" id="move-code"></kbd>
-                </div>
-                <h4 id="step-title" aria-live="polite"></h4>
-                <p id="step-detail"></p>
-                <span class="preview-note" id="preview-note" hidden>Peragaan selesai — tekan "Sudah" setelah menirunya.</span>
-                <div class="instruction-tools">
-                  <button class="link-button" id="see-move" type="button"><span data-icon="eye"></span>Fokus ke sisi putaran</button>
-                  <button class="link-button" id="see-stage" type="button" hidden></button>
+            <div class="workbench-panel" id="history" hidden>
+              <div class="panel-head">
+                <div>
+                  <h3>Riwayat Gerakan &amp; Acakan</h3>
+                  <p class="guide-subtitle">Urutan acakan sesi ini dan langkah terakhir di layar</p>
                 </div>
               </div>
-
-              <div class="playback-actions" id="step-actions">
-                <button class="button button-secondary" id="preview-move" type="button"><span data-icon="play"></span>Lihat gerakan</button>
-                <button class="button button-primary" id="confirm-move" type="button">Sudah / Lanjut<span data-icon="check"></span></button>
-              </div>
-
-              <div class="playback-actions" id="auto-actions" hidden>
-                <button class="button button-primary" id="toggle-play" type="button"><span id="play-icon"></span><span id="play-text">Putar</span></button>
-                <button class="button button-secondary" id="next-move" type="button">1 Langkah<span data-icon="right"></span></button>
-              </div>
-
-              <div class="speed-inline run-speed">
-                <span class="section-label">Tempo</span>
-                <div class="segmented speed-pills" role="group" aria-label="Kecepatan putaran saat panduan">
-                  <button type="button" data-speed="slow" aria-pressed="false">Pelan</button>
-                  <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
-                  <button type="button" data-speed="fast" aria-pressed="false">Cepat</button>
-                </div>
-              </div>
-
-              <div class="playback-links">
-                <button class="link-button" id="previous-move" type="button"><span data-icon="left"></span>Sebelumnya</button>
-                <button class="link-button" id="auto-replay" type="button" hidden>Ulangi langkah</button>
-                <button class="link-button" id="mismatch" type="button" hidden>Posisiku berbeda</button>
-                <button class="link-button" id="run-switch" type="button" hidden></button>
-                <button class="link-button danger-link" id="stop" type="button">Akhiri panduan</button>
-              </div>
-
-              <div class="case-note" id="case-note" hidden></div>
-              <details class="algorithm-list" id="algorithm-list">
-                <summary id="algorithm-title">Lihat semua tahap &amp; rumus</summary>
-                <div id="algorithm-body"></div>
-              </details>
-            </div>
-
-            <div id="finish-panel" hidden>
-              <div class="finish-intro">
-                <span class="panel-symbol finish-symbol" data-icon="sparkles"></span>
-                <div><h3 id="finish-title">Kubus tersusun!</h3><p id="finish-detail"></p></div>
-              </div>
-              <div id="finish-stages"></div>
-              <div id="compare-result" class="compare-result" hidden></div>
-              <button class="button button-primary full-button" id="compare" type="button"><span data-icon="compare"></span>Bandingkan dengan metode lain</button>
-              <button class="button button-secondary full-button" id="try-other" type="button" hidden></button>
-              <div class="playback-links">
-                <button class="link-button" id="finish-check" type="button" hidden>Cek posisi Rubik</button>
-                <button class="link-button" id="finish-back" type="button" hidden>Balik gerakan terakhir</button>
-                <button class="link-button" id="dismiss-finish" type="button">Kembali ke simulator</button>
-              </div>
+              <div id="history-body"></div>
             </div>
           </div>
         </section>
       </aside>
     </div>
   </main>
+
+  <nav class="mobile-tabbar" role="group" aria-label="Navigasi aplikasi">
+    <button type="button" class="mobile-tab" data-mobile-tab="play" aria-pressed="true">
+      <span data-icon="cube"></span>
+      <span>Kubus</span>
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-tab="solve" aria-pressed="false">
+      <span data-icon="sparkles"></span>
+      <span>Solusi</span>
+      <i class="tab-dot" id="solve-tab-dot" hidden aria-hidden="true"></i>
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-tab="keypad" aria-pressed="false">
+      <span data-icon="keypad"></span>
+      <span>Notasi</span>
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-tab="net" aria-pressed="false">
+      <span data-icon="net"></span>
+      <span>6 Sisi</span>
+    </button>
+    <button type="button" class="mobile-tab" data-mobile-tab="history" aria-pressed="false">
+      <span data-icon="history"></span>
+      <span>Riwayat</span>
+    </button>
+  </nav>
 
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-head">
@@ -321,11 +383,11 @@
     <div class="dialog-body help-content">
       <section>
         <h3>1. Memutar Kubus 3D di Layar</h3>
-        <p><strong>Geser stiker</strong> searah baris/kolom untuk langsung memutar lapisannya, atau <strong>klik stiker</strong> untuk memutar sisi tersebut 90° searah jarum jam (<kbd>Klik Kanan</kbd> / <kbd>Shift+Klik</kbd> untuk berlawanan). <strong>Geser area latar</strong> di sekitar kubus untuk memutar sudut pandang kamera, atau klik tombol sudut pandang cepat (Depan, Kanan, Atas, dll.).</p>
+        <p><strong>Geser stiker</strong> searah baris/kolom untuk langsung memutar lapisannya, atau <strong>ketuk/klik stiker</strong> untuk memutar sisi tersebut 90° searah jarum jam (<kbd>Klik Kanan</kbd> / <kbd>Shift+Klik</kbd> untuk berlawanan). <strong>Geser area latar</strong> untuk memutar kamera, atau cubit dua jari untuk memperbesar/memperkecil.</p>
       </section>
       <section>
         <h3>2. Mengacak &amp; Menyelesaikan</h3>
-        <p>Tekan <strong>Acak Kubus</strong> untuk mengacak 20 gerakan secara instan di layar. Kamu bisa mencoba menyelesaikannya sendiri (timer akan berjalan otomatis pada putaran pertamamu!) atau pilih metode <strong>Klasik</strong> / <strong>CFOP 2-Look</strong> lalu tekan <strong>Hitung &amp; Selesaikan</strong>.</p>
+        <p>Tekan <strong>Acak Kubus</strong> untuk mengacak 20 gerakan secara instan di layar. Kamu bisa menyelesaikannya sendiri (timer menyala otomatis pada putaran pertamamu!) atau buka panel <strong>Solusi</strong> lalu pilih metode <strong>Klasik</strong> / <strong>CFOP 2-Look</strong>.</p>
       </section>
       <section>
         <h3>3. Mode Rubik Fisik</h3>
@@ -345,8 +407,8 @@
         <p><kbd>R</kbd> = 90° searah jarum jam · <kbd>R′</kbd> = 90° berlawanan jarum jam · <kbd>R2</kbd> = putar 180°.</p>
       </section>
       <section>
-        <h3>5. Pintasan Keyboard</h3>
-        <p>Tekan <kbd>R</kbd> <kbd>L</kbd> <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> untuk memutar sisi (+ <kbd>Shift</kbd> untuk berlawanan arah). Gunakan <kbd>→</kbd> / <kbd>Enter</kbd> untuk langkah berikutnya, <kbd>←</kbd> untuk mundur, dan <kbd>Spasi</kbd> untuk putar/jeda.</p>
+        <h3>5. Pintasan Keyboard &amp; Aplikasi Web</h3>
+        <p>Di desktop, tekan <kbd>R</kbd> <kbd>L</kbd> <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> untuk memutar sisi (+ <kbd>Shift</kbd> untuk berlawanan arah), <kbd>→</kbd> / <kbd>Enter</kbd> untuk langkah berikutnya, <kbd>←</kbd> untuk mundur, dan <kbd>Spasi</kbd> untuk putar/jeda. Di HP, pilih menu browser <strong>Tambahkan ke Layar Utama</strong> agar tampil penuh seperti aplikasi.</p>
       </section>
     </div>
   </dialog>
@@ -366,7 +428,7 @@
         </select>
       </label>
       <label class="setting-row" for="sound-enabled">
-        <span>Suara mekanik kubus<small>Bunyi klik halus saat lapisan berputar &amp; nada saat tersusun.</small></span>
+        <span>Suara mekanik kubus<small>Bunyi klik realistis saat lapisan berputar &amp; nada saat tersusun.</small></span>
         <input type="checkbox" id="sound-enabled" checked>
       </label>
       <label class="setting-row" for="dark-theme">

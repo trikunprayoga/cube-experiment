@@ -1,13 +1,13 @@
 # Rubik Lab 0.3
 
-Aplikasi satu halaman untuk memainkan Rubik 3×3x3 interaktif dan belajar menyelesaikannya dengan metode **Klasik (7 Tahap)** atau **CFOP 2-Look**. Dilengkapi kubus 3D bertekstur, efek suara mekanik Web Audio, timer latihan otomatis, mode terang/gelap, radar jaring 6 sisi langsung, putar otomatis, panduan langkah demi langkah, serta pembandingan jumlah gerakan dari snapshot yang sama.
+Aplikasi web progresif (Web App) satu halaman untuk memainkan Rubik 3×3 interaktif di mobile maupun desktop dan belajar menyelesaikannya dengan metode **Klasik (7 Tahap)** atau **CFOP 2-Look**. Dilengkapi tata letak adaptif ala aplikasi mobile/desktop (`100dvh`), kubus 3D bertekstur dengan cubit-zoom, efek suara mekanik speedcube berbasis Web Audio, timer latihan otomatis, mode terang/gelap, radar jaring 6 sisi langsung, putar otomatis, panduan langkah demi langkah, serta pembandingan jumlah gerakan dari snapshot yang sama.
 
 ## Unggah ke GitHub Pages (Siap Pakai)
 
 Proyek ini sudah dikonfigurasi agar berjalan langsung di **GitHub Pages** tanpa error path atau build:
 
 1. Buat repositori baru di GitHub (misalnya `rubik-lab`).
-2. Unggah seluruh isi folder ini ke repositori tersebut (pastikan `index.html`, folder `assets/`, `favicon.svg`, dan `.nojekyll` ikut terunggah di root repositori).
+2. Unggah seluruh isi folder ini ke repositori tersebut (pastikan `index.html`, folder `assets/`, `favicon.svg`, `manifest.webmanifest`, dan `.nojekyll` ikut terunggah di root repositori).
 3. Buka menu **Settings → Pages** di repositori GitHub:
    - **Cara paling praktis:** Pilih **Source: Deploy from a branch** → pilih branch `main` dan folder `/ (root)` → klik **Save**.
    - **Alternatif GitHub Actions:** Pilih **Source: GitHub Actions** (workflow `.github/workflows/deploy.yml` sudah tersedia otomatis).

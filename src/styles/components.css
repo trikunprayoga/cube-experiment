@@ -38,6 +38,12 @@
   transform: translateY(1.5px);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+.sound-toggle[aria-pressed="true"] {
+  color: var(--cocoa);
+  border-color: var(--camel);
+  background: var(--soft);
+}
+.btn-extra { font-style: normal; }
 
 .button-primary {
   background: linear-gradient(180deg, var(--cocoa) 0%, var(--cocoa-hover) 100%);
@@ -189,21 +195,23 @@
 
 /* Camera Presets */
 .camera-presets {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
   overflow-x: auto;
-  padding: 1px 2px 11px;
-  scrollbar-width: thin;
+  padding: 1px 2px 9px;
+  scrollbar-width: none;
 }
+.camera-presets::-webkit-scrollbar { display: none; }
 .preset-pill {
   border: 1px solid var(--line);
   background: var(--soft);
   color: var(--muted);
   border-radius: 99px;
-  padding: 5px 11px;
-  min-height: 33px;
-  font-size: .78rem;
+  padding: 4px 11px;
+  min-height: 32px;
+  font-size: .77rem;
   font-weight: 690;
   display: inline-flex;
   align-items: center;
@@ -234,10 +242,12 @@
 
 /* 3D Interactive Stage */
 .viewer {
-  --unit: clamp(46px, 11.8vw, 74px);
+  --unit: clamp(44px, min(5.8vw, 8.8dvh), 76px);
   --shadow-shift: 0px;
   --shadow-scale: 1;
-  height: clamp(344px, 35.5vw, 452px);
+  flex: 1 1 auto;
+  min-height: 240px;
+  height: auto;
   border-radius: 18px;
   position: relative;
   isolation: isolate;
@@ -245,6 +255,7 @@
   perspective: 1120px;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
   cursor: grab;
   background:
     radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.55), transparent 52%),
@@ -625,14 +636,15 @@
 /* Toolbar & Mechanical Notation Pad */
 .toolbar, .toolbar-end { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .toolbar-end { margin-left: auto; }
-.manual-controls {
-  margin-top: 13px;
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-  position: relative;
+.notation-help { flex: 0 0 auto; white-space: nowrap; }
+.mobile-solve-cta {
+  display: none;
+  border-color: var(--camel);
+  color: var(--cocoa);
 }
-.manual-controls summary { padding-right: 136px; }
-.notation-help { position: absolute; top: 6px; right: 0; }
+body[data-lesson="true"] #panel-solve > .panel-head {
+  display: none;
+}
 
 .section-label {
   display: flex;
@@ -647,9 +659,8 @@
 
 .move-keys {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
-  margin-top: 4px;
 }
 .move-face-group {
   border: 1px solid var(--line);
@@ -692,7 +703,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 9px;
   font: 740 .88rem ui-monospace, 'Cascadia Mono', monospace;
-  min-height: 37px;
+  min-height: 39px;
   padding: 2px;
   background: var(--card-elevated);
   color: var(--espresso);
@@ -721,8 +732,8 @@
 }
 .move-key:disabled { color: var(--muted); opacity: .45; box-shadow: none; }
 
-/* Collapsible Drawers (Live Net, History, Algorithms) */
-.live-net-drawer, .history, .algorithm-list {
+/* Collapsible Algorithm List & Live Net */
+.algorithm-list {
   border-top: 1px solid var(--line);
   margin-top: 12px;
 }
@@ -737,12 +748,7 @@ summary {
 summary:hover { color: var(--cocoa); }
 
 .inline-net-wrap {
-  padding: 4px 0 8px;
-}
-.inline-net-caption {
-  font-size: .78rem;
-  color: var(--muted);
-  margin-bottom: 8px;
+  padding: 2px 0 8px;
 }
 
 /* Solver Method Selection */
@@ -832,15 +838,16 @@ summary:hover { color: var(--cocoa); }
 
 .small-help { font-size: .81rem; margin-top: 10px; line-height: 1.48; }
 .notice {
+  flex: 0 0 auto;
   color: var(--espresso);
   background: var(--soft);
   border: 1px solid var(--line);
   border-left: 3.5px solid var(--cocoa);
   border-radius: 8px 12px 12px 8px;
-  font-size: .83rem;
-  padding: 9px 12px;
-  margin-bottom: 13px;
-  line-height: 1.44;
+  font-size: .8rem;
+  padding: 7px 11px;
+  margin-top: 9px;
+  line-height: 1.4;
 }
 .notice[data-tone="error"] {
   border-color: #c24b38;
